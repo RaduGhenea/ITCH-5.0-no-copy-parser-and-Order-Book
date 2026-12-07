@@ -1,16 +1,32 @@
 cmake_minimum_required(VERSION 3.14)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(Orderbook VERSION 1.0 LANGUAGES CXX)
+project(Orderbook)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-add_library(core_lib src/Parser.cpp src/LimitOrderBook.cpp
-src/MatchingEngine.cpp src/PriceTimeStrategy.cpp)
-target_include_directories(core_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-add_executable(orderbook src/main.cpp)
+add_library(orderbook STATIC
+  src/LimitOrderBook.cpp
+  src/MatchingEngine.cpp
+  src/PriceTimeStrategy.cpp
+)
+target_include_directories(orderbook PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+add_executable(market_sim src/main.cpp)
 
-target_link_libraries(orderbook PRIVATE core_lib)
+target_link_libraries(market_sim PRIVATE
+  orderbook
+)
+
+#testing
+include(CTest)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
+
+
+
 
 

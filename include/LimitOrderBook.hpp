@@ -26,6 +26,8 @@ public:
     bool cancelOrder(OrderId id);
     bool modifyOrder(OrderId id, Price newPrice, Quantity newQuantity);
 
+    const Order* getOrderById(OrderId id) const;
+
     const Order* getBestBid() const;
     const Order* getBestAsk() const;
     const PriceLevel* getBestBidLevel() const;

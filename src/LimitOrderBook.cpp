@@ -182,6 +182,14 @@ const Order* LimitOrderBook::getBestAsk() const {
     return &bestLevel.orders.front();
 }
 
+const Order* LimitOrderBook::getOrderById(const OrderId id) const {
+    auto it = order_addr.find(id);
+    if(it == order_addr.end()) {
+        return nullptr;
+    }
+    return std::addressof(*it->second.orderIt);
+}
+
 void LimitOrderBook::print(std::ostream& os) const {
     os << "\n"
        << std::right << std::setw(65/2 + 5) << "ORDER BOOK\n"
