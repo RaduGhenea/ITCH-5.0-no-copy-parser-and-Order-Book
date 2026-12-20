@@ -5,6 +5,7 @@
 #include <map>
 #include <unordered_map>
 #include <ostream>
+#include <functional>
 
 struct OrderLocation {
     Side side;

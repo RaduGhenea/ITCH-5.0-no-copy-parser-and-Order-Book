@@ -1,4 +1,5 @@
 #include "PriceTimeStrategy.hpp"
+#include <algorithm>
 
 std::vector<Allocation> PriceTimeStrategy::allocate(
     const Order& incoming,

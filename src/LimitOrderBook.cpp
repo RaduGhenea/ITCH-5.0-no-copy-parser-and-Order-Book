@@ -1,6 +1,7 @@
 #include "LimitOrderBook.hpp"
 #include <iomanip>
 #include <iostream>
+#include <string>
 
 void LimitOrderBook::addOrder(const Order& order) {
     if(order_addr.contains(order.id)) {

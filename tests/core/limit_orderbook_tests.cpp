@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-
+#include <memory>
 #include "LimitOrderBook.hpp"
 
 class LimitOrderBookTest : public ::testing::Test {
