@@ -56,3 +56,5 @@ Thumbs.db
 # CMake user-specific presets
 # =========================
 CMakeUserPresets.json
+
+.cache
