@@ -1,5 +1,6 @@
 #pragma once
 #include "LimitOrderBook.hpp"
+#include <memory>
 #include "MatchingStrategy.hpp"
 
 class MatchingEngine {

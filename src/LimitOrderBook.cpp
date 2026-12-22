@@ -1,6 +1,7 @@
 #include "LimitOrderBook.hpp"
 #include <iomanip>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 
 void LimitOrderBook::addOrder(const Order& order) {
@@ -107,7 +108,27 @@ void LimitOrderBook::applyFill(OrderId id, Quantity executedQuantity) {
 
     Order& order = *it->second.orderIt;
 
-    modifyOrder(id, order.price, order.quantity - executedQuantity);
+    if(executedQuantity == 0 || executedQuantity > order.quantity) {
+        throw std::logic_error("Invalid executed quantity");
+    }
+
+    order.quantity -= executedQuantity;
+    auto updateLevel = [&](auto& levels) {
+        auto& level = levels.at(order.price);
+
+        level.totalQuantity -= executedQuantity;
+    };
+
+    if(order.side == Side::SELL) {
+        updateLevel(asks);
+    }
+    else {
+        updateLevel(bids);
+    }
+
+    if(order.quantity == 0) {
+        cancelOrder(order.id);
+    }
 }
 
 namespace {
