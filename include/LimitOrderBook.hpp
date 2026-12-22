@@ -39,4 +39,6 @@ public:
     Quantity getTotalBidQuantity(Price price) const;
     Quantity getTotalAskQuantity(Price price) const;
 
+    bool contains(OrderId id);
+
 };

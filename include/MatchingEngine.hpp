@@ -2,6 +2,7 @@
 #include "LimitOrderBook.hpp"
 #include <memory>
 #include "MatchingStrategy.hpp"
+#include "Trade.hpp"
 
 class MatchingEngine {
 public:
@@ -10,11 +11,12 @@ public:
         std::unique_ptr<MatchingStrategy> strategy
     );
 
-    void processOrder(Order incoming);
+    std::vector<Trade> processOrder(Order incoming);
 
     bool canMatch(const Order& incoming, const PriceLevel& opposite);
 
 private:
     LimitOrderBook& orderBook;
+    uint64_t counter;
     std::unique_ptr<MatchingStrategy> strategy_;
 };

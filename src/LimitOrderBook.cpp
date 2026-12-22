@@ -131,6 +131,11 @@ void LimitOrderBook::applyFill(OrderId id, Quantity executedQuantity) {
     }
 }
 
+bool LimitOrderBook::contains(OrderId id) {
+    if(order_addr.contains(id)) return true;
+    return false;
+}
+
 namespace {
     template<typename Levels>
     void printSide(std::ostream& os, const std::string& title, const Levels& levels) {
