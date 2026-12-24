@@ -1,18 +1,24 @@
 #include "MatchingEngine.hpp"
 #include <memory>
 
+namespace {
+    void validate(Price price, Quantity qty) {
+        if(qty == 0) {
+            throw std::invalid_argument("Order quantity cannot be 0");
+        }
+        if(price < 0) {
+            throw std::invalid_argument("Order price cannot be negative");
+        }
+    }
+}
+
 MatchingEngine::MatchingEngine(
     LimitOrderBook& book,
     std::unique_ptr<MatchingStrategy> strategy
 ) : orderBook(book), strategy_(std::move(strategy)) {}
 
 std::vector<Trade> MatchingEngine::processOrder(Order incoming) {
-    if(incoming.quantity == 0) {
-        throw std::invalid_argument("Order quantity cannot be 0");
-    }
-    if(incoming.price < 0) {
-        throw std::invalid_argument("Order price cannot be negative");
-    }
+    validate(incoming.price, incoming.quantity);
     if(orderBook.contains(incoming.id)) {
         throw std::invalid_argument("Id already in orderbook");
     }
@@ -56,6 +62,28 @@ std::vector<Trade> MatchingEngine::processOrder(Order incoming) {
         orderBook.addOrder(incoming);
     }
     return result;
+}
+
+std::optional<std::vector<Trade>> MatchingEngine::modifyOrder(OrderId id, Price price, Quantity qty) {
+    const Order* existing = orderBook.getOrderById(id);
+    if(existing == nullptr) {
+        return std::nullopt;
+    }
+    if(qty == 0) {
+        orderBook.cancelOrder(id);
+        return std::vector<Trade>{};
+    }
+    validate(price, qty);
+    Order modifiedOrder = *existing;
+    if(modifiedOrder.price != price || qty > modifiedOrder.quantity) {
+        orderBook.cancelOrder(id);
+        modifiedOrder.price = price;
+        modifiedOrder.quantity = qty;
+        return processOrder(modifiedOrder);
+    }
+
+    orderBook.reduceOrder(id, qty);
+    return std::vector<Trade>{};
 }
 
 bool MatchingEngine::canMatch(const Order& incoming, const PriceLevel& opposite) {

@@ -12,6 +12,7 @@ public:
     );
 
     std::vector<Trade> processOrder(Order incoming);
+    std::optional<std::vector<Trade>> modifyOrder(OrderId id, Price price, Quantity qty);
 
     bool canMatch(const Order& incoming, const PriceLevel& opposite);
 

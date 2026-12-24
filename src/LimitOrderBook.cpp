@@ -100,6 +100,36 @@ bool LimitOrderBook::modifyOrder(OrderId id, Price newPrice, Quantity newQuantit
     return true;
 }
 
+bool LimitOrderBook::reduceOrder(OrderId id, Quantity newQty) {
+    auto it = order_addr.find(id);
+    if(it == order_addr.end()) return false;
+
+    if(newQty == 0) {
+        return cancelOrder(id);
+    }
+
+    auto& location = it->second;
+    if(location.orderIt->quantity < newQty) {
+        return false;
+    }
+    auto updateLevel = [&](auto& levels) {
+        auto& level = levels.at(location.price);
+        Order& order = *location.orderIt;
+
+        level.totalQuantity -= order.quantity - newQty;
+        order.quantity = newQty;
+    };
+
+    if(location.side == Side::SELL) {
+        updateLevel(asks);
+    }
+    else {
+        updateLevel(bids);
+    }
+
+    return true;
+}
+
 void LimitOrderBook::applyFill(OrderId id, Quantity executedQuantity) {
     auto it = order_addr.find(id);
     if(it == order_addr.end()) {

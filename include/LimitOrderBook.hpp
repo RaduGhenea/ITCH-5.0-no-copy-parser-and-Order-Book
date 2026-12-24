@@ -26,6 +26,7 @@ public:
     void addOrder(const Order& order);
     bool cancelOrder(OrderId id);
     bool modifyOrder(OrderId id, Price newPrice, Quantity newQuantity);
+    bool reduceOrder(OrderId id, Quantity newQty);
 
     const Order* getOrderById(OrderId id) const;
 
