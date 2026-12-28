@@ -1,31 +1,11 @@
 #include <gtest/gtest.h>
-#include <memory>
 #include "LimitOrderBook.hpp"
+#include "test_helpers.hpp"
 
 class LimitOrderBookTest : public ::testing::Test {
 protected:
     LimitOrderBook book;
 };
-
-namespace {
-    Order makeBuy(OrderId id, Price price, Quantity qty) {
-        return Order{
-            .id = id,
-            .side = Side::BUY,
-            .price = price,
-            .quantity = qty
-        };
-    }
-
-    Order makeSell(OrderId id, Price price, Quantity qty) {
-        return Order{
-            .id = id,
-            .side = Side::SELL,
-            .price = price,
-            .quantity = qty
-        };
-    }
-}
 
 TEST_F(LimitOrderBookTest, EmptyBookHasNoBestLevels) {
     EXPECT_EQ(book.getBestBidLevel(), nullptr);

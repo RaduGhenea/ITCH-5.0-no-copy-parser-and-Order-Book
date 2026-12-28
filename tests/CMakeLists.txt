@@ -9,6 +9,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(orderbook_tests
   core/limit_orderbook_tests.cpp
+  core/matching_engine_tests.cpp
 )
 
 target_link_libraries(orderbook_tests

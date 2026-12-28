@@ -42,12 +42,13 @@ std::vector<Trade> MatchingEngine::processOrder(Order incoming) {
 
         auto allocations = strategy_->allocate(incoming, *bestLevel);
         Quantity executedQuantity = 0;
+        const Price levelPrice = bestLevel->price;
         for (const auto& allocation : allocations) {
             orderBook.applyFill(allocation.orderId, allocation.quantity);
             result.push_back(Trade{
                 .makerId = allocation.orderId,
                 .takerId = incoming.id,
-                .price = incoming.price,
+                .price = levelPrice,
                 .quantity = allocation.quantity
             });
             executedQuantity += allocation.quantity;
