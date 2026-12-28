@@ -6,7 +6,7 @@ namespace {
         if(qty == 0) {
             throw std::invalid_argument("Order quantity cannot be 0");
         }
-        if(price < 0) {
+        if(price <= 0) {
             throw std::invalid_argument("Order price cannot be negative");
         }
     }
@@ -48,6 +48,7 @@ std::vector<Trade> MatchingEngine::processOrder(Order incoming) {
             result.push_back(Trade{
                 .makerId = allocation.orderId,
                 .takerId = incoming.id,
+                .takerSide = incoming.side,
                 .price = levelPrice,
                 .quantity = allocation.quantity
             });
