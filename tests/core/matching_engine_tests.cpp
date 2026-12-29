@@ -265,3 +265,15 @@ TEST_F(MatchingEngineTest, LevelTotalsMatchAfterFills) {
 
     EXPECT_EQ(book.getTotalAskQuantity(100), 15);
 }
+
+TEST_F(MatchingEngineTest, SequenceNrStartsFromZero) {
+    engine.processOrder(makeSell(1, 100, 10));
+    engine.processOrder(makeSell(2, 100, 15));
+
+    const Order* firstOrder = book.getOrderById(1);
+    ASSERT_NE(firstOrder, nullptr);
+    EXPECT_EQ(book.getOrderById(1)->sequenceNumber, 0);
+    const Order* secondOrder = book.getOrderById(2);
+    ASSERT_NE(secondOrder, nullptr);
+    EXPECT_EQ(book.getOrderById(2)->sequenceNumber, 1);
+}

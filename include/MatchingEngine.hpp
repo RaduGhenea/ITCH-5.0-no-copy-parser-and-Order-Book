@@ -20,6 +20,6 @@ public:
 
 private:
     LimitOrderBook& orderBook;
-    uint64_t counter;
     std::unique_ptr<MatchingStrategy> strategy_;
+    uint64_t counter = 0;
 };

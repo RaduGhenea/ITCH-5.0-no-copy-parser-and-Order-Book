@@ -4,6 +4,45 @@
 #include <stdexcept>
 #include <string>
 
+bool LimitOrderBook::checkInvariants() const {
+
+    const PriceLevel* askLevel = getBestAskLevel();
+    const PriceLevel* bidLevel = getBestBidLevel();
+    if(askLevel && bidLevel && askLevel->price <= bidLevel->price) {
+        return false;
+    }
+
+    uint64_t totalSize = 0;
+    auto checkSide = [&](auto& levels) {
+        for(const auto& [price, level] : levels) {
+
+            if(level.orders.size() == 0u) return false;
+            if (level.price != price) return false;
+
+            totalSize += level.orders.size();
+
+            Quantity sum = 0;
+            const Order* prev = nullptr;
+            for (const auto& order : level.orders) {
+                if(order.price != price) return false;
+
+                if (prev && order.sequenceNumber <= prev->sequenceNumber) return false;
+                prev = &order;
+                sum += order.quantity;
+            }
+            if(sum != level.totalQuantity) {
+                return false;
+            }
+        }
+        return true;
+    };
+    if(!checkSide(asks) || !checkSide(bids)) return false;
+
+    if(order_addr.size() != totalSize) return false;
+
+    return true;
+}
+
 void LimitOrderBook::addOrder(const Order& order) {
     if(order_addr.contains(order.id)) {
         throw std::runtime_error("Duplicate order ID");
@@ -57,45 +96,6 @@ bool LimitOrderBook::cancelOrder(OrderId id) {
         remove_from(bids);
     }
     order_addr.erase(id);
-
-    return true;
-}
-
-bool LimitOrderBook::modifyOrder(OrderId id, Price newPrice, Quantity newQuantity) {
-    if(!order_addr.contains(id)) return false;
-
-    auto& location = order_addr[id];
-
-    if(newQuantity == 0) {
-        return cancelOrder(id);
-    }
-
-    Order modifiedOrder = *location.orderIt;
-    if(newPrice != modifiedOrder.price || newQuantity > modifiedOrder.quantity) {
-        cancelOrder(id);
-
-        modifiedOrder.price = newPrice;
-        modifiedOrder.quantity = newQuantity;
-
-        addOrder(modifiedOrder);
-        return true;
-    }
-
-    auto updateLevel = [&](auto& levels) {
-        auto& level = levels.at(location.price);
-        Order& order = *location.orderIt;
-
-        level.totalQuantity -= order.quantity;
-        order.quantity = newQuantity;
-        level.totalQuantity += order.quantity;
-    };
-
-    if(location.side == Side::SELL) {
-        updateLevel(asks);
-    }
-    else {
-        updateLevel(bids);
-    }
 
     return true;
 }
