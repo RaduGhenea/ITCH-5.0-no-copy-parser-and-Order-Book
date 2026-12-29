@@ -10,7 +10,7 @@ protected:
 };
 
 TEST_F(MatchingEngineTest, NoCrossRests) {
-    engine.processOrder(makeSell(1, 100, 20)).size();
+    engine.processOrder(makeSell(1, 100, 20));
 
     EXPECT_EQ(engine.processOrder(makeBuy(2, 99, 20)).size(), 0);
 
@@ -25,8 +25,24 @@ TEST_F(MatchingEngineTest, NoCrossRests) {
     EXPECT_EQ(bid->quantity, 20);
 }
 
+TEST_F(MatchingEngineTest, NoCrossRestsMirror) {
+    engine.processOrder(makeBuy(1, 99, 20));
+
+    EXPECT_EQ(engine.processOrder(makeSell(2, 100, 20)).size(), 0);
+
+    const Order* ask = book.getBestAsk();
+    ASSERT_NE(ask, nullptr);
+    EXPECT_EQ(ask->price, 100);
+    EXPECT_EQ(ask->quantity, 20);
+
+    const Order* bid = book.getBestBid();
+    ASSERT_NE(bid, nullptr);
+    EXPECT_EQ(bid->price, 99);
+    EXPECT_EQ(bid->quantity, 20);
+}
+
 TEST_F(MatchingEngineTest, ExactFillRemovesBoth) {
-    engine.processOrder(makeSell(1, 100, 20)).size();
+    engine.processOrder(makeSell(1, 100, 20));
 
     auto trades = engine.processOrder(makeBuy(2, 100, 20));
     ASSERT_EQ(trades.size(), 1);
@@ -37,7 +53,7 @@ TEST_F(MatchingEngineTest, ExactFillRemovesBoth) {
 }
 
 TEST_F(MatchingEngineTest, PartialFillRestsRemainder) {
-    engine.processOrder(makeSell(1, 100, 10)).size();
+    engine.processOrder(makeSell(1, 100, 10));
 
     auto trades = engine.processOrder(makeBuy(2, 100, 15));
     ASSERT_EQ(trades.size(), 1u);
@@ -53,7 +69,7 @@ TEST_F(MatchingEngineTest, PartialFillRestsRemainder) {
 }
 
 TEST_F(MatchingEngineTest, IncomingSmallerLeavesMakerReduced) {
-    engine.processOrder(makeSell(1, 100, 20)).size();
+    engine.processOrder(makeSell(1, 100, 20));
 
     auto trades = engine.processOrder(makeBuy(2, 100, 15));
     ASSERT_EQ(trades.size(), 1u);
@@ -88,6 +104,9 @@ TEST_F(MatchingEngineTest, SweepsMultipleLevels) {
     ASSERT_EQ(trades.size(), 2u);
     EXPECT_EQ(trades[0], Trade(1u, 3u, Side::BUY, 100, 10));
     EXPECT_EQ(trades[1], Trade(2u, 3u, Side::BUY, 101, 10));
+
+    EXPECT_EQ(book.getBestAsk(), nullptr);
+    EXPECT_EQ(book.getBestBid(), nullptr);
 }
 
 TEST_F(MatchingEngineTest, StopsAtLimitPrice) {
@@ -206,6 +225,12 @@ TEST_F(MatchingEngineTest, PriceChangeRests) {
     auto modifyTrades = engine.modifyOrder(1, 99, 10);
     ASSERT_NE(modifyTrades, std::nullopt);
     EXPECT_EQ(modifyTrades->size(), 0u);
+
+    const Order* ask = book.getBestAsk();
+    ASSERT_NE(ask, nullptr);
+    EXPECT_EQ(ask->id, 1);
+    EXPECT_EQ(ask->price, 99);
+    EXPECT_EQ(ask->quantity, 10);
 }
 
 TEST_F(MatchingEngineTest, ModifyThatCrossesTrades) {
@@ -214,7 +239,7 @@ TEST_F(MatchingEngineTest, ModifyThatCrossesTrades) {
 
     auto modifyTrades = engine.modifyOrder(2, 105, 10);
     ASSERT_NE(modifyTrades, std::nullopt);
-    EXPECT_EQ(modifyTrades->size(), 1u);
+    ASSERT_EQ(modifyTrades->size(), 1u);
     EXPECT_EQ((*modifyTrades)[0], Trade(1u, 2u, Side::BUY, 100, 10));
 }
 

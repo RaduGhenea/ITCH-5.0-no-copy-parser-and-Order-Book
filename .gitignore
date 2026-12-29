@@ -58,3 +58,4 @@ Thumbs.db
 CMakeUserPresets.json
 
 .cache
+Makefile

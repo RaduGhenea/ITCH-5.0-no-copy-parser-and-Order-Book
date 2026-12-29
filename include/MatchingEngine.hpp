@@ -1,6 +1,8 @@
 #pragma once
 #include "LimitOrderBook.hpp"
 #include <memory>
+#include <optional>
+#include <vector>
 #include "MatchingStrategy.hpp"
 #include "Trade.hpp"
 
