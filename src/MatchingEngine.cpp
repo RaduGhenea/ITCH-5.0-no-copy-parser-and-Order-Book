@@ -16,7 +16,7 @@ namespace {
 MatchingEngine::MatchingEngine(
     LimitOrderBook& book,
     std::unique_ptr<MatchingStrategy> strategy
-) : orderBook(book), strategy_(std::move(strategy)) {}
+) : orderBook(book), strategy_(std::move(strategy)), counter(0u) {}
 
 std::vector<Trade> MatchingEngine::processOrder(Order incoming) {
     validate(incoming.price, incoming.quantity);
