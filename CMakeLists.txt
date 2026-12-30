@@ -10,6 +10,7 @@ add_library(orderbook STATIC
   src/LimitOrderBook.cpp
   src/MatchingEngine.cpp
   src/PriceTimeStrategy.cpp
+  src/Ledger.cpp
 )
 target_include_directories(orderbook PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/include
