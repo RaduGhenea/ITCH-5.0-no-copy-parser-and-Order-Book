@@ -3,6 +3,7 @@
 #include "MatchingEngine.hpp"
 #include "PriceTimeStrategy.hpp"
 #include "Ledger.hpp"
+#include <Simulation.hpp>
 #include <random>
 
 TEST(RandomisedTest, InvariantsHold) {
@@ -171,7 +172,7 @@ TEST(RandomisedTest, PnLAndInventory) {
             ASSERT_EQ(order.quantity, existing->quantity);
             ASSERT_EQ(order.side, existing->side);
         }
-        uint64_t totalPnl = 0, totalInv = 0;
+        int64_t totalPnl = 0, totalInv = 0;
         for(int64_t trader(1l); trader <= 4; trader++) {
             totalPnl += ledger.pnl(trader, 105);
             auto acc = ledger.getAccountById(trader);
@@ -185,4 +186,56 @@ TEST(RandomisedTest, PnLAndInventory) {
     }
     std::cout << "trades: " << totalTrades << ", still live: " << live.size() << '\n';
     EXPECT_GT(totalTrades, 10000u);
+}
+class RandomTrader : public Trader {
+public:
+    std::vector<OrderRequest> act(const MarketView& view, Rng& rng) override {
+        Side s = (rng() % 2 == 0) ? Side::SELL : Side::BUY;
+        Price p = static_cast<Price>(10000 - rng() % 11);
+        Quantity q = static_cast<Quantity>(rng() % 10 + 1);
+        return std::vector<OrderRequest>{OrderRequest{s, p, q}};
+    }
+};
+TEST(RandomisedTest, SameSeedSameTrades) {
+    Simulation sim1(42, 10000, 100);
+    Simulation sim2(42, 10000, 100);
+    TraderId id1 = sim1.addTrader(std::make_unique<RandomTrader>());
+    TraderId id2 = sim2.addTrader(std::make_unique<RandomTrader>());
+    auto trades1 = sim1.run(10000);
+    auto trades2 = sim2.run(10000);
+
+    EXPECT_EQ(sim1.getTraderPnl(id1), sim1.getTraderPnl(id2));
+    EXPECT_EQ(sim1.getTrueValue(), sim2.getTrueValue());
+}
+
+TEST(RandomisedTest, PnlIsZero) {
+    Simulation sim(42, 10000, 1);
+    std::vector<TraderId> ids;
+    for (int i = 0; i < 4; ++i) {
+        ids.push_back(sim.addTrader(std::make_unique<RandomTrader>()));
+    }
+
+    int64_t tradeCount;
+    for(int step{0}; step < 10000; step++) {
+        tradeCount += sim.run(1).size();
+        int64_t total = 0;
+        for (TraderId id : ids) total += sim.getTraderPnl(id);
+        ASSERT_EQ(total, 0) << "step " << step;
+    }
+    EXPECT_GT(tradeCount, 100);
+}
+
+TEST(RandomisedTest, PastOrdersCancel) {
+    class DumbTrader : public Trader {
+    public:
+        std::vector<OrderRequest> act(const MarketView& view, Rng& rng) override {
+            return std::vector<OrderRequest>{OrderRequest{Side::BUY, 9990, 5}};
+        }
+    };
+
+
+    Simulation sim(42, 10000, 1);
+    sim.addTrader(std::make_unique<DumbTrader>());
+    sim.run(3);
+    EXPECT_EQ(sim.getBook().getTotalBidQuantity(9990), 5);
 }

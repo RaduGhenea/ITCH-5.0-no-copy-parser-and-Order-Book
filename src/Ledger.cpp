@@ -6,8 +6,8 @@ void Ledger::addTrader(TraderId trader) {
 }
 
 OrderId Ledger::newOrderId(TraderId trader) {
-    orderToTrader[nextOrder] = trader;
     traderAccount.at(trader);
+    orderToTrader[nextOrder] = trader;
     return nextOrder++;
 }
 

@@ -13,7 +13,7 @@ struct Account {
 
 class Ledger {
     private:
-    int64_t nextOrder = 0;
+    OrderId nextOrder = 0;
     std::unordered_map<TraderId, Account> traderAccount;
     std::unordered_map<OrderId, TraderId> orderToTrader;
 
